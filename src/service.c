@@ -9522,6 +9522,17 @@ static int service_indicate_state(struct connman_service *service)
 	if (!is_connected(old_state) && is_connected(new_state))
 		searchdomain_add_all(service);
 
+	/*
+	 * The "Nameservers" property depends on whether the service is
+	 * connected: it is empty unless it is and, for a service with no
+	 * name servers of its own, holds the fallback name servers, if
+	 * any. Signal it whenever the service enters or leaves a
+	 * connected state, as for "Domains" and "Proxy", so that clients
+	 * do not keep a stale value.
+	 */
+	if (is_connected(old_state) != is_connected(new_state))
+		dns_changed(service);
+
 	switch(new_state) {
 	case CONNMAN_SERVICE_STATE_UNKNOWN:
 
